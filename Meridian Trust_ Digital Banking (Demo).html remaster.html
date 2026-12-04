@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meridian Trust: Digital Banking (Demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>tailwind.config={theme:{extend:{colors:{ink:'#0A1B33',ink2:'#13294B',teal:'#0F8F83',mist:'#F3F6F9',line:'#E1E7EE'},fontFamily:{sans:['Manrope','system-ui','sans-serif'],display:['Newsreader','Georgia','serif']}}}}</script>
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:#F3F6F9;color:#334155;font-family:Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#0A1B33;z-index:80}
+.font-display{font-weight:500;letter-spacing:-.01em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head>
+<body><div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script>const { useState, useEffect, useContext, createContext } = React;
+const Ctx = createContext();
+const useC = () => useContext(Ctx);
+const usd = (n) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n);
+const go = (h) => {
+  location.hash = h;
+};
+const wait = (f, ms = 700) => setTimeout(f, ms);
+const cx = (...a) => a.filter(Boolean).join(" ");
+const useHash = () => {
+  const [h, s] = useState(location.hash.slice(1) || "home");
+  useEffect(() => {
+    const f = () => {
+      s(location.hash.slice(1) || "home");
+      scrollTo(0, 0);
+    };
+    addEventListener("hashchange", f);
+    return () => removeEventListener("hashchange", f);
+  }, []);
+  return h;
+};
+const P = { bell: "M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0", home: "M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10", list: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01", down: "M12 5v14M5 12l7 7 7-7", up: "M12 19V5M5 12l7-7 7 7", send: "M22 2L11 13M22 2l-7 20-4-9-9-4z", help: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01", user: "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", users: "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8", shield: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z", menu: "M3 12h18M3 6h18M3 18h18", x: "M18 6L6 18M6 6l12 12", check: "M20 6L9 17l-5-5", chart: "M18 20V10M12 20V4M6 20v-6", file: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6" };
+const I = ({ n, c = "w-5 h-5" }) => /* @__PURE__ */ React.createElement("svg", { className: c, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { d: P[n] }));
+const Logo = ({ dark }) => /* @__PURE__ */ React.createElement("a", { href: "#home", className: "flex items-center gap-2.5", "aria-label": "Meridian Trust home" }, /* @__PURE__ */ React.createElement("svg", { width: "30", height: "30", viewBox: "0 0 32 32", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("rect", { width: "32", height: "32", rx: "8", fill: "#0F8F83" }), /* @__PURE__ */ React.createElement("path", { d: "M8 24V9l8 9 8-9v15", fill: "none", stroke: "#fff", strokeWidth: "2.6", strokeLinejoin: "round", strokeLinecap: "round" })), /* @__PURE__ */ React.createElement("span", { className: cx("font-display text-xl", dark ? "text-white" : "text-ink") }, "Meridian", /* @__PURE__ */ React.createElement("span", { className: "text-teal" }, " Trust")));
+const SC = { success: "bg-emerald-50 text-emerald-700 ring-emerald-200", active: "bg-emerald-50 text-emerald-700 ring-emerald-200", verified: "bg-emerald-50 text-emerald-700 ring-emerald-200", resolved: "bg-emerald-50 text-emerald-700 ring-emerald-200", pending: "bg-amber-50 text-amber-700 ring-amber-200", "in progress": "bg-amber-50 text-amber-700 ring-amber-200", processing: "bg-sky-50 text-sky-700 ring-sky-200", open: "bg-sky-50 text-sky-700 ring-sky-200", failed: "bg-red-50 text-red-700 ring-red-200", rejected: "bg-red-50 text-red-700 ring-red-200", suspended: "bg-red-50 text-red-700 ring-red-200" };
+const Chip = ({ s, label }) => /* @__PURE__ */ React.createElement("span", { className: cx("inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize ring-1", SC[s] || "bg-slate-100 text-slate-600 ring-slate-200") }, label || s);
+const Btn = ({ busy, v = "p", className = "", children, ...p }) => /* @__PURE__ */ React.createElement("button", { ...p, disabled: busy || p.disabled, className: cx("inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal", v === "p" && "bg-teal text-white hover:bg-teal/90", v === "d" && "bg-ink text-white hover:bg-ink2", v === "o" && "border border-line bg-white text-ink hover:bg-mist", v === "w" && "border border-white/30 text-white hover:bg-white/10", v === "r" && "bg-red-600 text-white hover:bg-red-700", className) }, busy && /* @__PURE__ */ React.createElement("span", { className: "w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" }), children);
+const Field = ({ l, err, right, ...p }) => /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "text-sm font-medium text-slate-700" }, l, /* @__PURE__ */ React.createElement("div", { className: "relative mt-1" }, /* @__PURE__ */ React.createElement("input", { ...p, className: cx("w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-ink outline-none focus:ring-2 focus:ring-teal/40 focus:border-teal", err ? "border-red-400" : "border-line", right && "pr-16") }), right)), err && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-red-600", role: "alert" }, err));
+const Sel = ({ l, children, ...p }) => /* @__PURE__ */ React.createElement("label", { className: "text-sm font-medium text-slate-700 block" }, l, /* @__PURE__ */ React.createElement("select", { ...p, className: "mt-1 w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink outline-none focus:ring-2 focus:ring-teal/40" }, children));
+const Card = ({ t, r, children, className = "" }) => /* @__PURE__ */ React.createElement("section", { className: cx("bg-white rounded-xl border border-line p-5", className) }, (t || r) && /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-3 gap-3" }, /* @__PURE__ */ React.createElement("h2", { className: "font-semibold text-ink" }, t), r), children);
+const KV = ({ k, v }) => /* @__PURE__ */ React.createElement("div", { className: "flex justify-between gap-4 py-2 text-sm border-b border-line last:border-0" }, /* @__PURE__ */ React.createElement("dt", { className: "text-slate-500" }, k), /* @__PURE__ */ React.createElement("dd", { className: "text-ink text-right font-medium break-all" }, v));
+const Modal = ({ t, onClose, children }) => /* @__PURE__ */ React.createElement("div", { className: "fixed inset-0 z-50 grid sm:place-items-center bg-ink/60 sm:p-4", onClick: onClose }, /* @__PURE__ */ React.createElement("div", { role: "dialog", "aria-modal": "true", "aria-label": t, onClick: (e) => e.stopPropagation(), className: "bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 overflow-auto max-h-full self-end sm:self-auto" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center mb-4" }, /* @__PURE__ */ React.createElement("h2", { className: "font-semibold text-ink" }, t), /* @__PURE__ */ React.createElement("button", { onClick: onClose, "aria-label": "Close", className: "p-1 text-slate-500" }, /* @__PURE__ */ React.createElement(I, { n: "x" }))), children));
+const Bars = ({ d, h = 150 }) => {
+  const m = Math.max(...d.flatMap((x) => [x.a, x.b]));
+  return /* @__PURE__ */ React.createElement("div", { className: "flex gap-3 sm:gap-5", style: { height: h }, role: "img", "aria-label": "Monthly deposits (teal) and withdrawals (navy)" }, d.map((x) => /* @__PURE__ */ React.createElement("div", { key: x.l, className: "flex-1 flex flex-col justify-end h-full" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-end gap-1 justify-center flex-1" }, [["a", "bg-teal"], ["b", "bg-ink/70"]].map(([k, c]) => /* @__PURE__ */ React.createElement("div", { key: k, className: "w-3 sm:w-5 rounded-t " + c, style: { height: x[k] / m * 100 + "%" }, title: usd(x[k]) }))), /* @__PURE__ */ React.createElement("span", { className: "text-[11px] text-slate-500 text-center mt-1.5" }, x.l))));
+};
+const MON = [["Jul", 3200, 1400], ["Aug", 2900, 1800], ["Sep", 3600, 1300], ["Oct", 3300, 2100], ["Nov", 4100, 1600], ["Dec", 3500, 1150]].map(([l, a, b]) => ({ l, a, b }));
+const TI = { deposit: ["down", "bg-emerald-50 text-emerald-700"], withdrawal: ["up", "bg-slate-100 text-slate-700"], transfer: ["send", "bg-sky-50 text-sky-700"], fee: ["file", "bg-amber-50 text-amber-700"], refund: ["check", "bg-teal/10 text-teal"], reversal: ["x", "bg-red-50 text-red-700"] };
+const TxRow = ({ t, onClick }) => {
+  const [i, c] = TI[t.type];
+  return /* @__PURE__ */ React.createElement("button", { onClick, className: "w-full flex items-center gap-3 py-3 text-left hover:bg-mist/70 px-2 -mx-2 rounded-lg" }, /* @__PURE__ */ React.createElement("span", { className: "grid place-items-center w-10 h-10 rounded-full shrink-0 " + c }, /* @__PURE__ */ React.createElement(I, { n: i, c: "w-4 h-4" })), /* @__PURE__ */ React.createElement("span", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement("span", { className: "block text-sm font-medium text-ink truncate" }, t.desc), /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-500" }, t.date, /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, " / ", t.ref))), /* @__PURE__ */ React.createElement("span", { className: "text-right shrink-0" }, /* @__PURE__ */ React.createElement("span", { className: cx("block text-sm font-semibold tabular-nums", t.amt > 0 ? "text-emerald-700" : "text-ink") }, t.amt > 0 ? "+" : "", usd(t.amt)), /* @__PURE__ */ React.createElement(Chip, { s: t.status })));
+};
+const seed = [["deposit", "Direct deposit: Northwind Logistics payroll", 2500, "success", "Dec 2, 2026"], ["transfer", "Transfer to Sophia Ramirez", -150, "success", "Dec 1, 2026"], ["fee", "Outgoing wire fee", -15, "success", "Dec 1, 2026"], ["withdrawal", "Withdrawal to Chase Checking \u2022\u20224821", -600, "pending", "Nov 30, 2026"], ["deposit", "Card deposit via gateway", 350, "processing", "Nov 29, 2026"], ["deposit", "ACH bank transfer deposit", 1500, "success", "Nov 24, 2026"], ["withdrawal", "Withdrawal to Bank of America Savings \u2022\u20220937", -400, "failed", "Nov 20, 2026"], ["refund", "Refund: duplicate charge", 12.5, "success", "Nov 18, 2026"], ["transfer", "Transfer to Marcus Johnson", -120, "success", "Nov 12, 2026"], ["reversal", "Reversal: card deposit", -125, "reversed", "Nov 9, 2026"], ["deposit", "ACH bank transfer deposit", 1e3, "success", "Nov 3, 2026"], ["withdrawal", "Withdrawal to Chase Checking \u2022\u20224821", -750, "success", "Oct 28, 2026"]].map((r, i) => ({ id: "TX" + (9100 - i), ref: "MT-" + (48210 + i * 37) + "-" + "K2Q7B4L9Z1R6M3W8D5N2H7T4".slice(i * 2, i * 2 + 2), type: r[0], desc: r[1], amt: r[2], status: r[3], date: r[4], cust: "MT-20481" }));
+const custs0 = [["MT-20481", "Emily Carter", "emily.carter@example.com", "active", "verified"], ["MT-20482", "Marcus Johnson", "marcus.j@example.com", "active", "pending"], ["MT-20483", "Sophia Ramirez", "sophia.ramirez@example.com", "active", "verified"], ["MT-20484", "Daniel Kim", "daniel.kim@example.com", "suspended", "rejected"], ["MT-20485", "Olivia Bennett", "olivia.b@example.com", "active", "not started"], ["MT-20486", "Ethan Walker", "ethan.walker@example.com", "active", "pending"]].map(([id, name, email, status, kyc]) => ({ id, name, email, status, kyc }));
+const tix0 = [{ ref: "TK-1042", cat: "Deposit issues", subj: "Card deposit still processing", status: "in progress", pri: "high", cust: "MT-20481", agent: "Jessica M.", msgs: [{ from: "c", x: "My card deposit of $350 has been processing since Nov 29." }, { from: "s", x: "Thanks. We are checking with the payment provider and will update you here." }] }, { ref: "TK-1041", cat: "Identity verification", subj: "Which documents are accepted?", status: "resolved", pri: "normal", cust: "MT-20482", agent: "Jessica M.", msgs: [{ from: "c", x: "Is a state driver\u2019s license accepted for verification?" }, { from: "s", x: "Yes. A state driver\u2019s license, state ID, passport or passport card all work." }] }];
+const notes0 = [{ id: 1, x: "Direct deposit of $2,500.00 posted", d: "Dec 2", r: false }, { id: 2, x: "Withdrawal to Chase Checking \u2022\u20224821 is awaiting approval", d: "Nov 30", r: false }, { id: 3, x: "New login from San Francisco, CA on Chrome for Windows", d: "Nov 28", r: true }, { id: 4, x: "Scheduled maintenance on Dec 12, 1:00 to 3:00 am ET", d: "Nov 25", r: true }];
+const ST = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" ");
+const PERMS = { "Super Administrator": ["money", "support", "customers"], "Finance Administrator": ["money"], "Support Agent": ["support"], "Read-only Auditor": [] };
+const CN = [["dashboard", "Overview", "home"], ["transactions", "Wallet and history", "list"], ["deposit", "Deposit", "down"], ["withdraw", "Withdraw", "up"], ["transfer", "Transfer", "send"], ["support", "Support", "help"], ["profile", "Profile and security", "user"]];
+const AN = [["admin", "Overview", "chart"], ["admin-customers", "Customers", "users"], ["admin-money", "Transactions", "list"], ["admin-tickets", "Support", "help"], ["admin-audit", "Audit log", "shield"]];
+const faqs = [["Accounts", "How do I open an account?", "Register with your name, email, phone number and state of residence, then verify your email. Your wallet is created when registration completes."], ["Verification", "Which documents do I need?", "A government-issued photo ID and proof of address. Review usually takes one business day."], ["Deposits", "When does my balance update?", "Only after the payment provider confirms your payment to our servers. Returning from a checkout page never credits a wallet on its own."], ["Withdrawals", "Why is my withdrawal pending?", "Withdrawals are checked against your limits and available balance, and may need staff approval before they reach your bank."], ["Deposits", "Which crypto can I deposit?", "Binance Pay, Coinbase Commerce, Bybit Pay, Trust Wallet or MetaMask, or direct transfers of USDT, USDC, BTC and ETH. Your wallet is credited in US dollars after the network confirms the transfer."], ["Wallet", "Can I hold more than one currency?", "Wallets are held in US dollars (USD). Other currencies are added as supported."], ["Transactions", "Where can I see my history?", "Every deposit, withdrawal, transfer, fee, refund and reversal is listed under Wallet and history, with a reference you can quote to support."], ["Security", "How is my account protected?", "Passwords are hashed, sessions expire automatically, sensitive changes need re-verification, and you get alerts for new logins."], ["Support", "How do I reach support?", "Open a ticket from the Support page. Replies appear in the same thread and as notifications."]];
+const FAQ = ({ items }) => {
+  const [o, setO] = useState(-1);
+  return /* @__PURE__ */ React.createElement("div", { className: "divide-y divide-line border-y border-line" }, items.map((q, i) => /* @__PURE__ */ React.createElement("div", { key: i }, /* @__PURE__ */ React.createElement("button", { className: "w-full flex justify-between gap-4 py-4 text-left font-medium text-ink", "aria-expanded": o === i, onClick: () => setO(o === i ? -1 : i) }, q[1], /* @__PURE__ */ React.createElement("span", { className: "text-teal text-xl leading-none transition-transform " + (o === i ? "rotate-45" : "") }, "+")), o === i && /* @__PURE__ */ React.createElement("p", { className: "pb-4 text-slate-600 text-sm max-w-2xl" }, q[2]))));
+};
+function PubNav() {
+  const [o, setO] = useState(false);
+  const L = [["home", "Home"], ["about", "About"], ["faq", "FAQ"], ["contact", "Contact"]];
+  return /* @__PURE__ */ React.createElement("header", { className: "bg-ink text-white sticky z-30", style: { top: "env(safe-area-inset-top,0px)" } }, /* @__PURE__ */ React.createElement("div", { className: "max-w-6xl mx-auto px-4 h-16 flex items-center justify-between" }, /* @__PURE__ */ React.createElement(Logo, { dark: true }), /* @__PURE__ */ React.createElement("nav", { className: "hidden md:flex gap-7 text-sm text-white/80" }, L.map((l) => /* @__PURE__ */ React.createElement("a", { key: l[0], href: "#" + l[0], className: "hover:text-white" }, l[1]))), /* @__PURE__ */ React.createElement("div", { className: "hidden md:flex gap-2" }, /* @__PURE__ */ React.createElement("a", { href: "#login", className: "px-4 py-2 text-sm font-semibold rounded-lg border border-white/30 hover:bg-white/10" }, "Log in"), /* @__PURE__ */ React.createElement("a", { href: "#register", className: "px-4 py-2 text-sm font-semibold rounded-lg bg-teal hover:bg-teal/90" }, "Create account")), /* @__PURE__ */ React.createElement("button", { className: "md:hidden p-2", "aria-label": "Menu", "aria-expanded": o, onClick: () => setO(!o) }, /* @__PURE__ */ React.createElement(I, { n: o ? "x" : "menu" }))), o && /* @__PURE__ */ React.createElement("div", { className: "md:hidden px-4 pb-4 grid gap-1", onClick: () => setO(false) }, [...L, ["login", "Log in"], ["register", "Create account"]].map((l) => /* @__PURE__ */ React.createElement("a", { key: l[0], href: "#" + l[0], className: "py-2.5 text-white/90 border-t border-white/10" }, l[1]))));
+}
+const Footer = () => /* @__PURE__ */ React.createElement("footer", { className: "bg-ink text-white/70 text-sm" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-6xl mx-auto px-4 py-12 grid gap-8 md:grid-cols-4" }, /* @__PURE__ */ React.createElement("div", { className: "md:col-span-2" }, /* @__PURE__ */ React.createElement(Logo, { dark: true }), /* @__PURE__ */ React.createElement("p", { className: "mt-3 max-w-sm" }, "Everyday banking with a ledger you can audit.")), /* @__PURE__ */ React.createElement("div", { className: "grid gap-2" }, /* @__PURE__ */ React.createElement("b", { className: "text-white" }, "Company"), /* @__PURE__ */ React.createElement("a", { href: "#about" }, "About us"), /* @__PURE__ */ React.createElement("a", { href: "#contact" }, "Contact"), /* @__PURE__ */ React.createElement("a", { href: "#faq" }, "FAQ")), /* @__PURE__ */ React.createElement("div", { className: "grid gap-2" }, /* @__PURE__ */ React.createElement("b", { className: "text-white" }, "Legal"), /* @__PURE__ */ React.createElement("a", { href: "#about" }, "Privacy policy"), /* @__PURE__ */ React.createElement("a", { href: "#about" }, "Terms of service"), /* @__PURE__ */ React.createElement("a", { href: "#about" }, "Disclosures"))), /* @__PURE__ */ React.createElement("div", { className: "border-t border-white/10 px-4 py-5 text-xs text-center" }, "Meridian Trust is a fictional demonstration brand. It is not a licensed bank, is not FDIC insured and holds no real deposits. No compliance or regulatory approval is claimed."));
+const Pub = ({ children }) => /* @__PURE__ */ React.createElement("div", { className: "min-h-screen flex flex-col" }, /* @__PURE__ */ React.createElement(PubNav, null), /* @__PURE__ */ React.createElement("div", { className: "flex-1" }, children), /* @__PURE__ */ React.createElement(Footer, null));
+function Home() {
+  const demo = seed.slice(0, 3);
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("section", { className: "bg-ink text-white" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-6xl mx-auto px-4 py-16 lg:py-24 grid lg:grid-cols-2 gap-12 items-center" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h1", { className: "font-display text-4xl sm:text-6xl leading-[1.05]" }, "Money you can see, verify and trust."), /* @__PURE__ */ React.createElement("p", { className: "mt-5 text-lg text-white/75 max-w-lg" }, "A US dollar wallet, bank deposits and transfers, backed by a ledger. Your balance is read from verified records, never from your browser."), /* @__PURE__ */ React.createElement("div", { className: "mt-8 flex flex-wrap gap-3" }, /* @__PURE__ */ React.createElement("a", { href: "#register", className: "px-5 py-3 rounded-lg bg-teal font-semibold hover:bg-teal/90" }, "Open an account"), /* @__PURE__ */ React.createElement("a", { href: "#login", className: "px-5 py-3 rounded-lg border border-white/30 font-semibold hover:bg-white/10" }, "Log in"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-2xl p-5 text-ink shadow-2xl" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500" }, "Total wallet balance"), /* @__PURE__ */ React.createElement("p", { className: "font-display text-4xl mt-1" }, "$3,977.50"), /* @__PURE__ */ React.createElement("div", { className: "mt-5" }, /* @__PURE__ */ React.createElement(Bars, { d: MON, h: 110 })), /* @__PURE__ */ React.createElement("div", { className: "mt-4 divide-y divide-line" }, demo.map((t) => /* @__PURE__ */ React.createElement(TxRow, { key: t.id, t })))))), /* @__PURE__ */ React.createElement("section", { className: "max-w-6xl mx-auto px-4 py-16" }, /* @__PURE__ */ React.createElement("h2", { className: "font-display text-3xl sm:text-4xl max-w-xl" }, "What your wallet does"), /* @__PURE__ */ React.createElement("div", { className: "mt-8 grid md:grid-cols-2 gap-x-12" }, [["Wallet and accounts", "Separate available and pending balances, a full history, and a reference on every entry."], ["Deposits", "ACH, wire, card or crypto wallets. Funds land only after the provider or network is verified."], ["Withdrawals and transfers", "Send to saved bank accounts or other customers, with a review step before anything moves."], ["Support that keeps the thread", "Tickets, replies and status updates stay in one place."]].map((f) => /* @__PURE__ */ React.createElement("div", { key: f[0], className: "border-t border-line py-6" }, /* @__PURE__ */ React.createElement("h3", { className: "font-semibold text-ink" }, f[0]), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-slate-600 text-sm" }, f[1]))))), /* @__PURE__ */ React.createElement("section", { className: "bg-mist" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-6xl mx-auto px-4 py-16 grid lg:grid-cols-2 gap-10" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { className: "font-display text-3xl sm:text-4xl" }, "Security is built into the flow"), /* @__PURE__ */ React.createElement("p", { className: "mt-3 text-slate-600 max-w-md" }, "Every sensitive step asks for confirmation, and every staff action is written to an audit log.")), /* @__PURE__ */ React.createElement("ul", { className: "grid gap-3" }, ["Balances come from the ledger, not the browser", "Deposits credit after server-side payment verification", "Sessions expire automatically", "Login alerts and active-session visibility", "Role-based staff access with an audit trail"].map((x) => /* @__PURE__ */ React.createElement("li", { key: x, className: "flex gap-3 bg-white rounded-lg border border-line p-3.5 text-sm text-ink" }, /* @__PURE__ */ React.createElement("span", { className: "text-teal" }, /* @__PURE__ */ React.createElement(I, { n: "check" })), x))))), /* @__PURE__ */ React.createElement("section", { className: "max-w-3xl mx-auto px-4 py-16" }, /* @__PURE__ */ React.createElement("h2", { className: "font-display text-3xl sm:text-4xl mb-6" }, "Frequently asked questions"), /* @__PURE__ */ React.createElement(FAQ, { items: faqs.slice(0, 5) }), /* @__PURE__ */ React.createElement("a", { href: "#faq", className: "inline-block mt-5 text-teal font-semibold text-sm" }, "See all questions")), /* @__PURE__ */ React.createElement("section", { className: "bg-ink text-white" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-6xl mx-auto px-4 py-12 flex flex-wrap items-center justify-between gap-4" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { className: "font-display text-2xl" }, "Need a hand?"), /* @__PURE__ */ React.createElement("p", { className: "text-white/70 text-sm mt-1" }, "Reach support by ticket, email or phone, Monday to Friday.")), /* @__PURE__ */ React.createElement("a", { href: "#contact", className: "px-5 py-3 rounded-lg bg-teal font-semibold" }, "Contact support"))));
+}
+const About = () => /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl mx-auto px-4 py-14" }, /* @__PURE__ */ React.createElement("h1", { className: "font-display text-4xl" }, "About Meridian Trust"), /* @__PURE__ */ React.createElement("p", { className: "mt-4 text-slate-600" }, "Meridian Trust is a demonstration digital bank for U.S. customers. Our mission is to make money movement legible: every dollar on screen traces back to a ledger entry."), /* @__PURE__ */ React.createElement("div", { className: "mt-8 grid gap-6 sm:grid-cols-3" }, [["Clarity", "Plain statuses and references, never mystery balances."], ["Care", "Reviews and confirmations before money moves."], ["Accountability", "Every staff action is recorded."]].map((v) => /* @__PURE__ */ React.createElement("div", { key: v[0], className: "border-t-2 border-teal pt-3" }, /* @__PURE__ */ React.createElement("h3", { className: "font-semibold text-ink" }, v[0]), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 mt-1" }, v[1])))), /* @__PURE__ */ React.createElement("h2", { className: "font-display text-2xl mt-12" }, "Legal disclosures"), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-sm text-slate-600" }, "This site is a design and engineering demonstration. Privacy policy and terms of service are placeholders until a legal team supplies final text. No deposits are held and no regulatory status is claimed."));
+function Contact() {
+  const { say } = useC();
+  const [f, setF] = useState({});
+  const [e, setE] = useState({});
+  const s = (k) => (v) => setF({ ...f, [k]: v.target.value });
+  const sub = (ev) => {
+    ev.preventDefault();
+    const x = {};
+    if (!f.name) x.name = "Enter your name";
+    if (!/^\S+@\S+\.\S+$/.test(f.email || "")) x.email = "Enter a valid email";
+    if ((f.msg || "").length < 10) x.msg = "Write at least 10 characters";
+    setE(x);
+    if (!Object.keys(x).length) say("Demo mode: message validated but not sent. No backend is connected.", "info");
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: "max-w-5xl mx-auto px-4 py-14 grid md:grid-cols-2 gap-10" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h1", { className: "font-display text-4xl" }, "Contact us"), /* @__PURE__ */ React.createElement("dl", { className: "mt-6 text-sm" }, [["Email", "support@meridian.demo"], ["Phone", "+1 (800) 555-0142 (demo)"], ["Hours", "Mon to Fri, 8 am to 8 pm ET"], ["Address", "100 Main Street, Suite 400, Charlotte, NC 28202 (demo)"]].map((r) => /* @__PURE__ */ React.createElement(KV, { key: r[0], k: r[0], v: r[1] }))), /* @__PURE__ */ React.createElement("p", { className: "mt-4 text-sm text-slate-600" }, "Signed-in customers get faster answers through ", /* @__PURE__ */ React.createElement("a", { className: "text-teal font-semibold", href: "#support" }, "support tickets"), ".")), /* @__PURE__ */ React.createElement("form", { onSubmit: sub, className: "grid gap-4 content-start", noValidate: true }, /* @__PURE__ */ React.createElement(Field, { l: "Full name", value: f.name || "", onChange: s("name"), err: e.name }), /* @__PURE__ */ React.createElement(Field, { l: "Email", type: "email", value: f.email || "", onChange: s("email"), err: e.email }), /* @__PURE__ */ React.createElement("label", { className: "text-sm font-medium text-slate-700" }, "Message", /* @__PURE__ */ React.createElement("textarea", { rows: "5", value: f.msg || "", onChange: s("msg"), className: "mt-1 w-full rounded-lg border border-line px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-teal/40" })), e.msg && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-red-600" }, e.msg), /* @__PURE__ */ React.createElement(Btn, null, "Send message")));
+}
+const FAQPage = () => /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl mx-auto px-4 py-14" }, /* @__PURE__ */ React.createElement("h1", { className: "font-display text-4xl mb-8" }, "Frequently asked questions"), [...new Set(faqs.map((q) => q[0]))].map((c) => /* @__PURE__ */ React.createElement("div", { key: c, className: "mb-8" }, /* @__PURE__ */ React.createElement("h2", { className: "font-semibold text-teal mb-1" }, c), /* @__PURE__ */ React.createElement(FAQ, { items: faqs.filter((q) => q[0] === c) }))));
+function Auth({ mode }) {
+  const { login } = useC();
+  const [f, setF] = useState({});
+  const [e, setE] = useState({});
+  const [busy, setB] = useState(false);
+  const [show, setS] = useState(false);
+  const [done, setD] = useState(false);
+  const set = (k) => (v) => setF({ ...f, [k]: v.target.value });
+  const T = { login: "Welcome back", register: "Open your account", forgot: "Reset your password", admin: "Staff sign in" }[mode];
+  const sub = (ev) => {
+    ev.preventDefault();
+    const x = {};
+    if (!/^\S+@\S+\.\S+$/.test(f.email || "")) x.email = "Enter a valid email address";
+    if (mode !== "forgot" && (f.pw || "").length < 8) x.pw = "Use at least 8 characters";
+    if (mode === "register") {
+      if (!f.first) x.first = "Required";
+      if (!f.last) x.last = "Required";
+      if (!/^\+?1?[\s.-]?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}$/.test(f.phone || "")) x.phone = "Enter a valid phone number";
+      if (f.pw !== f.pw2) x.pw2 = "Passwords do not match";
+      if (!f.terms) x.terms = "Accept the terms to continue";
+    }
+    setE(x);
+    if (Object.keys(x).length) return;
+    setB(true);
+    wait(() => {
+      setB(false);
+      if (mode === "forgot") return setD(true);
+      if (mode === "admin" && !/admin/i.test(f.email)) return setE({ email: "This account is not a staff account" });
+      login({ name: mode === "register" ? f.first + " " + f.last : mode === "admin" ? "Admin User" : "Emily Carter", admin: mode === "admin" });
+      go(mode === "admin" ? "admin" : "dashboard");
+    }, 900);
+  };
+  const eye = /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setS(!show), className: "absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-teal", "aria-pressed": show }, show ? "Hide" : "Show");
+  return /* @__PURE__ */ React.createElement("div", { className: "min-h-screen lg:grid lg:grid-cols-2" }, /* @__PURE__ */ React.createElement("div", { className: "hidden lg:flex flex-col justify-between bg-ink text-white p-12" }, /* @__PURE__ */ React.createElement(Logo, { dark: true }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { className: "font-display text-4xl leading-tight max-w-sm" }, mode === "admin" ? "Every action is audited." : "A ledger behind every balance."), /* @__PURE__ */ React.createElement("p", { className: "mt-3 text-white/70 max-w-sm text-sm" }, "Demo mode: any valid email and an 8+ character password will sign you in.", mode === "admin" ? " Use an email containing \u201Cadmin\u201D." : "")), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-white/50" }, "Simulated data only")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center p-5 sm:p-10" }, /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-md" }, /* @__PURE__ */ React.createElement("div", { className: "lg:hidden mb-8" }, /* @__PURE__ */ React.createElement(Logo, null)), /* @__PURE__ */ React.createElement("h1", { className: "font-display text-3xl text-ink" }, T), done ? /* @__PURE__ */ React.createElement("div", { className: "mt-6 rounded-lg bg-emerald-50 text-emerald-800 text-sm p-4", role: "status" }, "Demo mode: no email was sent. In production, a single-use reset link is emailed to ", f.email, ". ", /* @__PURE__ */ React.createElement("a", { className: "font-semibold underline", href: "#login" }, "Back to log in")) : /* @__PURE__ */ React.createElement("form", { onSubmit: sub, noValidate: true, className: "mt-6 grid gap-4" }, mode === "register" && /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement(Field, { l: "First name", value: f.first || "", onChange: set("first"), err: e.first }), /* @__PURE__ */ React.createElement(Field, { l: "Last name", value: f.last || "", onChange: set("last"), err: e.last })), /* @__PURE__ */ React.createElement(Field, { l: mode === "admin" ? "Staff email" : "Email address", type: "email", autoComplete: "email", value: f.email || "", onChange: set("email"), err: e.email }), mode === "register" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Field, { l: "Phone number", type: "tel", placeholder: "(415) 555-0132", value: f.phone || "", onChange: set("phone"), err: e.phone }), /* @__PURE__ */ React.createElement(Sel, { l: "State of residence", defaultValue: "CA" }, ST.map((x) => /* @__PURE__ */ React.createElement("option", { key: x }, x)))), mode !== "forgot" && /* @__PURE__ */ React.createElement(Field, { l: "Password", type: show ? "text" : "password", autoComplete: mode === "register" ? "new-password" : "current-password", value: f.pw || "", onChange: set("pw"), err: e.pw, right: eye }), mode === "register" && /* @__PURE__ */ React.createElement(Field, { l: "Confirm password", type: show ? "text" : "password", value: f.pw2 || "", onChange: set("pw2"), err: e.pw2 }), mode === "register" && /* @__PURE__ */ React.createElement("label", { className: "flex gap-2 text-sm text-slate-600" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!f.terms, onChange: (v) => setF({ ...f, terms: v.target.checked }), className: "mt-0.5 accent-teal" }), "I accept the terms of service and privacy policy"), e.terms && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-red-600" }, e.terms), mode === "login" && /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-sm" }, /* @__PURE__ */ React.createElement("label", { className: "flex gap-2 text-slate-600" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", className: "accent-teal" }), "Remember me"), /* @__PURE__ */ React.createElement("a", { href: "#forgot", className: "text-teal font-semibold" }, "Forgot password?")), /* @__PURE__ */ React.createElement(Btn, { busy }, { login: "Log in", register: "Create account", forgot: "Send reset link", admin: "Sign in" }[mode])), /* @__PURE__ */ React.createElement("p", { className: "mt-6 text-sm text-slate-600" }, mode === "login" ? /* @__PURE__ */ React.createElement(React.Fragment, null, "New here? ", /* @__PURE__ */ React.createElement("a", { className: "text-teal font-semibold", href: "#register" }, "Create an account")) : mode === "register" ? /* @__PURE__ */ React.createElement(React.Fragment, null, "Already a customer? ", /* @__PURE__ */ React.createElement("a", { className: "text-teal font-semibold", href: "#login" }, "Log in")) : /* @__PURE__ */ React.createElement("a", { className: "text-teal font-semibold", href: "#home" }, "Back to home")))));
+}
+const CATS = ["Complaint", "Deposit issues", "Withdrawal issues", "Failed transactions", "Account access", "Identity verification", "Wallet problems", "Technical problems", "General enquiries"];
+function Blip() {
+  const { addTx, addTix, txs } = useC();
+  const [o, setO] = useState(false);
+  const blank = { cat: "Complaint", subj: "", msg: "", tx: "" };
+  const [f, setF] = useState(blank);
+  const [e, setE] = useState({});
+  const [busy, setB] = useState(false);
+  const [ref, setRef] = useState(null);
+  useEffect(() => {
+    const k = (ev) => ev.key === "Escape" && setO(false);
+    addEventListener("keydown", k);
+    return () => removeEventListener("keydown", k);
+  }, []);
+  const sub = (ev) => {
+    ev.preventDefault();
+    const x = {};
+    if (f.subj.trim().length < 4) x.subj = "Add a short subject";
+    if (f.msg.trim().length < 15) x.msg = "Describe the issue in at least 15 characters";
+    setE(x);
+    if (Object.keys(x).length) return;
+    setB(true);
+    wait(() => {
+      setRef(addTix({ cat: f.cat, subj: f.subj.trim(), msg: f.msg.trim() + (f.tx ? " (Related transaction: " + f.tx + ")" : "") }));
+      setF(blank);
+      setB(false);
+    }, 800);
+  };
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, o && /* @__PURE__ */ React.createElement("div", { role: "dialog", "aria-label": "Customer service", className: "fixed z-40 left-3 right-3 sm:left-auto sm:right-5 sm:w-96 bg-white rounded-2xl border border-line shadow-2xl overflow-hidden", style: { bottom: "calc(4.75rem + env(safe-area-inset-bottom,0px))" } }, /* @__PURE__ */ React.createElement("div", { className: "bg-ink text-white px-4 py-3 flex justify-between items-start gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "font-semibold text-sm" }, "Customer service"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-white/70" }, "Your message goes straight to our support team.")), /* @__PURE__ */ React.createElement("button", { "aria-label": "Close", onClick: () => setO(false) }, /* @__PURE__ */ React.createElement(I, { n: "x" }))), /* @__PURE__ */ React.createElement("div", { className: "p-4 overflow-auto", style: { maxHeight: "min(60vh,28rem)" } }, ref ? /* @__PURE__ */ React.createElement("div", { className: "grid gap-3 text-sm" }, /* @__PURE__ */ React.createElement("p", { className: "font-semibold text-ink" }, "Ticket ", ref, " created"), /* @__PURE__ */ React.createElement("p", { className: "text-slate-600" }, "Our team has been alerted. Replies appear in this ticket under Support, and you will get a notification."), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement(Btn, { onClick: () => {
+    setO(false);
+    setRef(null);
+    go("support");
+  } }, "View ticket"), /* @__PURE__ */ React.createElement(Btn, { v: "o", onClick: () => setRef(null) }, "Send another"))) : /* @__PURE__ */ React.createElement("form", { onSubmit: sub, noValidate: true, className: "grid gap-3.5" }, /* @__PURE__ */ React.createElement(Sel, { l: "What is this about?", value: f.cat, onChange: (ev) => setF({ ...f, cat: ev.target.value }) }, CATS.map((c) => /* @__PURE__ */ React.createElement("option", { key: c }, c))), /* @__PURE__ */ React.createElement(Field, { l: "Subject", value: f.subj, onChange: (ev) => setF({ ...f, subj: ev.target.value }), err: e.subj }), /* @__PURE__ */ React.createElement(Sel, { l: "Related transaction (optional)", value: f.tx, onChange: (ev) => setF({ ...f, tx: ev.target.value }) }, /* @__PURE__ */ React.createElement("option", { value: "" }, "None"), txs.slice(0, 8).map((t) => /* @__PURE__ */ React.createElement("option", { key: t.id, value: t.ref }, t.desc, " (", t.ref, ")"))), /* @__PURE__ */ React.createElement("label", { className: "text-sm font-medium text-slate-700" }, "What happened?", /* @__PURE__ */ React.createElement("textarea", { rows: "4", value: f.msg, onChange: (ev) => setF({ ...f, msg: ev.target.value }), className: "mt-1 w-full rounded-lg border border-line px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-teal/40" })), e.msg && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-red-600 -mt-2.5" }, e.msg), /* @__PURE__ */ React.createElement(Btn, { busy }, "Send to support")))), /* @__PURE__ */ React.createElement("button", { onClick: () => {
+    setO(!o);
+    setRef(null);
+  }, "aria-expanded": o, "aria-label": "Contact customer service", className: "fixed z-40 right-4 sm:right-5 flex items-center gap-2 rounded-full bg-teal text-white shadow-lg px-4 py-3 text-sm font-semibold hover:bg-teal/90", style: { bottom: "calc(1rem + env(safe-area-inset-bottom,0px))" } }, /* @__PURE__ */ React.createElement(I, { n: "help" }), /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, "Need help?")));
+}
+function Shell({ nav, h, admin, children }) {
+  var _a;
+  const { user, logout, role, setRole, notes, tix } = useC();
+  const oc = tix.filter((t) => t.status === "open").length;
+  const [o, setO] = useState(false);
+  const un = notes.filter((n) => !n.r).length;
+  const Nav = /* @__PURE__ */ React.createElement("nav", { className: "grid gap-1 p-3", onClick: () => setO(false) }, nav.map((n) => /* @__PURE__ */ React.createElement("a", { key: n[0], href: "#" + n[0], "aria-current": h === n[0] ? "page" : void 0, className: cx("flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium", h === n[0] ? "bg-white/10 text-white" : "text-white/70 hover:bg-white/5 hover:text-white") }, /* @__PURE__ */ React.createElement(I, { n: n[2], c: "w-4 h-4" }), n[1], admin && n[0] === "admin-tickets" && oc > 0 && /* @__PURE__ */ React.createElement("span", { className: "ml-auto bg-teal text-white text-[11px] font-semibold rounded-full px-1.5", "aria-label": oc + " open tickets" }, oc))));
+  return /* @__PURE__ */ React.createElement("div", { className: "min-h-screen lg:flex" }, /* @__PURE__ */ React.createElement("aside", { className: "hidden lg:flex w-64 shrink-0 flex-col bg-ink sticky top-0 h-screen" }, /* @__PURE__ */ React.createElement("div", { className: "p-5" }, /* @__PURE__ */ React.createElement(Logo, { dark: true }), admin && /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-[11px] text-teal font-semibold" }, "Administration")), Nav), o && /* @__PURE__ */ React.createElement("div", { className: "fixed inset-0 z-40 lg:hidden" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 bg-ink/60", onClick: () => setO(false) }), /* @__PURE__ */ React.createElement("aside", { className: "absolute left-0 top-0 bottom-0 w-72 bg-ink overflow-auto" }, /* @__PURE__ */ React.createElement("div", { className: "p-5 flex justify-between" }, /* @__PURE__ */ React.createElement(Logo, { dark: true }), /* @__PURE__ */ React.createElement("button", { className: "text-white", "aria-label": "Close menu", onClick: () => setO(false) }, /* @__PURE__ */ React.createElement(I, { n: "x" }))), Nav)), /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0" }, /* @__PURE__ */ React.createElement("header", { className: "bg-white border-b border-line sticky z-20 h-16 px-4 sm:px-8 flex items-center gap-3", style: { top: "env(safe-area-inset-top,0px)" } }, /* @__PURE__ */ React.createElement("button", { className: "lg:hidden p-2 -ml-2", "aria-label": "Open menu", onClick: () => setO(true) }, /* @__PURE__ */ React.createElement(I, { n: "menu" })), /* @__PURE__ */ React.createElement("h2", { className: "font-semibold text-ink flex-1 truncate" }, (_a = nav.find((n) => n[0] === h)) == null ? void 0 : _a[1]), admin ? /* @__PURE__ */ React.createElement("select", { "aria-label": "Demo role", value: role, onChange: (e) => setRole(e.target.value), className: "text-xs border border-line rounded-lg px-2 py-1.5 max-w-[9rem] sm:max-w-none" }, Object.keys(PERMS).map((r) => /* @__PURE__ */ React.createElement("option", { key: r }, r))) : /* @__PURE__ */ React.createElement("a", { href: "#dashboard", className: "relative p-2", "aria-label": un + " unread notifications" }, /* @__PURE__ */ React.createElement(I, { n: "bell" }), un > 0 && /* @__PURE__ */ React.createElement("span", { className: "absolute top-0.5 right-0.5 bg-teal text-white text-[10px] rounded-full w-4 h-4 grid place-items-center" }, un)), /* @__PURE__ */ React.createElement("span", { className: "hidden sm:grid w-9 h-9 rounded-full bg-ink text-white text-xs font-semibold place-items-center" }, user.name.split(" ").map((x) => x[0]).join("")), /* @__PURE__ */ React.createElement(Btn, { v: "o", className: "!py-1.5", onClick: logout }, "Log out")), /* @__PURE__ */ React.createElement("main", { className: cx("p-4 sm:p-8 max-w-6xl", !admin && "pb-24") }, children)), !admin && /* @__PURE__ */ React.createElement(Blip, null));
+}
+function Dash() {
+  const { user, bal, txs, notes, setNotes } = useC();
+  const hr = (/* @__PURE__ */ new Date()).getHours();
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h1", { className: "font-display text-3xl text-ink" }, hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening", ", ", user.name.split(" ")[0]), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-500 mt-1 flex flex-wrap items-center gap-2" }, "Customer ID MT-20481 ", /* @__PURE__ */ React.createElement(Chip, { s: "active" }), " Member since Mar 2025")), /* @__PURE__ */ React.createElement("div", { className: "grid lg:grid-cols-3 gap-6" }, /* @__PURE__ */ React.createElement("div", { className: "lg:col-span-2 bg-ink text-white rounded-xl p-6" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-white/70" }, "Total wallet balance (USD)"), /* @__PURE__ */ React.createElement("p", { className: "font-display text-4xl sm:text-5xl mt-1" }, usd(bal.total)), /* @__PURE__ */ React.createElement("div", { className: "mt-5 grid grid-cols-2 gap-4 text-sm" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "text-white/60" }, "Available"), /* @__PURE__ */ React.createElement("p", { className: "font-semibold tabular-nums" }, usd(bal.avail))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "text-white/60" }, "Pending"), /* @__PURE__ */ React.createElement("p", { className: "font-semibold tabular-nums text-amber-300" }, usd(bal.pend)))), /* @__PURE__ */ React.createElement("div", { className: "mt-6 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("a", { href: "#deposit", className: "px-4 py-2.5 rounded-lg bg-teal text-sm font-semibold" }, "Deposit"), /* @__PURE__ */ React.createElement("a", { href: "#withdraw", className: "px-4 py-2.5 rounded-lg border border-white/30 text-sm font-semibold" }, "Withdraw"), /* @__PURE__ */ React.createElement("a", { href: "#transfer", className: "px-4 py-2.5 rounded-lg border border-white/30 text-sm font-semibold" }, "Transfer"))), /* @__PURE__ */ React.createElement(Card, { t: "Security status" }, /* @__PURE__ */ React.createElement("ul", { className: "text-sm grid gap-2.5" }, [["Email verified", "verified"], ["Phone verified", "verified"], ["Identity check", "pending"], ["Two-factor sign-in", "pending"]].map((r) => /* @__PURE__ */ React.createElement("li", { key: r[0], className: "flex justify-between items-center" }, r[0], /* @__PURE__ */ React.createElement(Chip, { s: r[1], label: r[0] === "Two-factor sign-in" ? "Off" : void 0 })))), /* @__PURE__ */ React.createElement("a", { href: "#profile", className: "inline-block mt-4 text-sm font-semibold text-teal" }, "Manage security"))), /* @__PURE__ */ React.createElement("div", { className: "grid lg:grid-cols-3 gap-6" }, /* @__PURE__ */ React.createElement(Card, { t: "Deposits and withdrawals, last 6 months", className: "lg:col-span-2" }, /* @__PURE__ */ React.createElement(Bars, { d: MON }), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500 mt-3" }, "Teal: deposits. Navy: withdrawals. Sample figures in demo mode.")), /* @__PURE__ */ React.createElement(Card, { t: "Notifications", r: /* @__PURE__ */ React.createElement("button", { className: "text-xs font-semibold text-teal", onClick: () => setNotes(notes.map((n) => ({ ...n, r: true }))) }, "Mark all read") }, /* @__PURE__ */ React.createElement("ul", { className: "grid gap-3" }, notes.map((n) => /* @__PURE__ */ React.createElement("li", { key: n.id, className: "flex gap-2.5 text-sm" }, /* @__PURE__ */ React.createElement("span", { className: cx("mt-1.5 w-2 h-2 rounded-full shrink-0", n.r ? "bg-slate-300" : "bg-teal") }), /* @__PURE__ */ React.createElement("span", { className: "flex-1" }, n.x, /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-400" }, n.d))))))), /* @__PURE__ */ React.createElement(Card, { t: "Recent transactions", r: /* @__PURE__ */ React.createElement("a", { href: "#transactions", className: "text-sm font-semibold text-teal" }, "View all") }, /* @__PURE__ */ React.createElement("div", { className: "divide-y divide-line" }, txs.slice(0, 5).map((t) => /* @__PURE__ */ React.createElement(TxRow, { key: t.id, t })))));
+}
+function Txs() {
+  const { txs, bal } = useC();
+  const [q, setQ] = useState("");
+  const [s, setS] = useState("all");
+  const [ty, setTy] = useState("all");
+  const [p, setP] = useState(0);
+  const [sel, setSel] = useState(null);
+  const rows = txs.filter((t) => (s === "all" || t.status === s) && (ty === "all" || t.type === ty) && (t.desc + t.ref + t.id).toLowerCase().includes(q.toLowerCase()));
+  const pages = Math.max(1, Math.ceil(rows.length / 6));
+  const pg = Math.min(p, pages - 1);
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ React.createElement("div", { className: "grid sm:grid-cols-3 gap-4" }, [["Wallet currency", "USD"], ["Available", usd(bal.avail)], ["Pending", usd(bal.pend)]].map((c) => /* @__PURE__ */ React.createElement(Card, { key: c[0] }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500" }, c[0]), /* @__PURE__ */ React.createElement("p", { className: "font-display text-2xl text-ink mt-1" }, c[1])))), /* @__PURE__ */ React.createElement(Card, null, /* @__PURE__ */ React.createElement("div", { className: "grid sm:grid-cols-3 gap-3 mb-3" }, /* @__PURE__ */ React.createElement(Field, { l: "Search", placeholder: "Description or reference", value: q, onChange: (e) => {
+    setQ(e.target.value);
+    setP(0);
+  } }), /* @__PURE__ */ React.createElement(Sel, { l: "Status", value: s, onChange: (e) => {
+    setS(e.target.value);
+    setP(0);
+  } }, ["all", "pending", "processing", "success", "failed", "reversed"].map((x) => /* @__PURE__ */ React.createElement("option", { key: x, value: x }, x === "all" ? "All statuses" : x[0].toUpperCase() + x.slice(1)))), /* @__PURE__ */ React.createElement(Sel, { l: "Type", value: ty, onChange: (e) => {
+    setTy(e.target.value);
+    setP(0);
+  } }, ["all", "deposit", "withdrawal", "transfer", "fee", "refund", "reversal"].map((x) => /* @__PURE__ */ React.createElement("option", { key: x, value: x }, x === "all" ? "All types" : x[0].toUpperCase() + x.slice(1))))), rows.length ? /* @__PURE__ */ React.createElement("div", { className: "divide-y divide-line" }, rows.slice(pg * 6, pg * 6 + 6).map((t) => /* @__PURE__ */ React.createElement(TxRow, { key: t.id, t, onClick: () => setSel(t) }))) : /* @__PURE__ */ React.createElement("p", { className: "py-10 text-center text-sm text-slate-500" }, "No transactions match these filters. Clear a filter to see more."), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between pt-3 text-sm" }, /* @__PURE__ */ React.createElement("span", { className: "text-slate-500" }, "Page ", pg + 1, " of ", pages), /* @__PURE__ */ React.createElement("span", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement(Btn, { v: "o", disabled: pg === 0, onClick: () => setP(pg - 1) }, "Previous"), /* @__PURE__ */ React.createElement(Btn, { v: "o", disabled: pg >= pages - 1, onClick: () => setP(pg + 1) }, "Next")))), sel && /* @__PURE__ */ React.createElement(Modal, { t: "Transaction details", onClose: () => setSel(null) }, /* @__PURE__ */ React.createElement("dl", null, /* @__PURE__ */ React.createElement(KV, { k: "Transaction ID", v: sel.id }), /* @__PURE__ */ React.createElement(KV, { k: "Reference", v: sel.ref }), /* @__PURE__ */ React.createElement(KV, { k: "Date", v: sel.date }), /* @__PURE__ */ React.createElement(KV, { k: "Type", v: sel.type }), /* @__PURE__ */ React.createElement(KV, { k: "Description", v: sel.desc }), /* @__PURE__ */ React.createElement(KV, { k: "Amount", v: usd(sel.amt) }), /* @__PURE__ */ React.createElement(KV, { k: "Status", v: /* @__PURE__ */ React.createElement(Chip, { s: sel.status }) })), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500 mt-3" }, "PDF receipts and statements are generated by the server in production.")));
+}
+const CRY = [
+  { id: "binance", n: "Binance Pay", k: "app", coin: "USDT", rate: 1, how: "Open Binance, approve the Pay request and confirm." },
+  { id: "coinbase", n: "Coinbase Commerce", k: "app", coin: "USDC", rate: 1, how: "Choose Coinbase or any supported wallet at checkout." },
+  { id: "bybit", n: "Bybit Pay", k: "app", coin: "USDT", rate: 1, how: "Approve the payment request in your Bybit app." },
+  { id: "wallet", n: "Trust Wallet or MetaMask", k: "app", coin: "USDT", rate: 1, how: "Connect through WalletConnect and approve the transfer." },
+  { id: "usdt-trc", n: "USDT (TRON, TRC-20)", k: "chain", coin: "USDT", net: "TRON (TRC-20)", rate: 1, conf: 20 },
+  { id: "usdt-bsc", n: "USDT (BNB Chain, BEP-20)", k: "chain", coin: "USDT", net: "BNB Smart Chain (BEP-20)", rate: 1, conf: 15 },
+  { id: "usdc-eth", n: "USDC (Ethereum, ERC-20)", k: "chain", coin: "USDC", net: "Ethereum (ERC-20)", rate: 1, conf: 12 },
+  { id: "btc", n: "Bitcoin (BTC)", k: "chain", coin: "BTC", net: "Bitcoin", rate: 1e5, conf: 3 },
+  { id: "eth", n: "Ethereum (ETH)", k: "chain", coin: "ETH", net: "Ethereum mainnet", rate: 3500, conf: 12 }
+];
+function Deposit() {
+  const { addTx, setStatus, txs, say } = useC();
+  const [amt, setA] = useState("");
+  const [m, setM] = useState("bank");
+  const [err, setE] = useState("");
+  const [dep, setD] = useState(null);
+  const [busy, setB] = useState(false);
+  const M = [["bank", "ACH bank transfer", "From a US bank account, 1 to 3 business days"], ["card", "Debit or credit card", "Authorized gateway checkout"], ["wire", "Wire transfer", "Domestic wire with same-day settlement"]];
+  const cry = CRY.find((c) => c.id === m);
+  const name = cry ? cry.n : M.find((x) => x[0] === m)[1];
+  const cur = dep && txs.find((t) => t.id === dep);
+  const qty = (n) => cry ? (n / cry.rate).toFixed(cry.coin === "BTC" ? 8 : cry.coin === "ETH" ? 6 : 2) + " " + cry.coin : "";
+  const addr = cry ? "DEMO-" + cry.id.toUpperCase() + "-ADDRESS-NOT-REAL" : "";
+  const start = (e) => {
+    e.preventDefault();
+    const n = +amt, min = cry ? 50 : 10;
+    if (!n || n < min) return setE("Minimum deposit is " + usd(min));
+    if (n > 25e3) return setE("Maximum single deposit is $25,000");
+    setE("");
+    setB(true);
+    wait(() => {
+      setB(false);
+      setD(addTx("deposit", name + " deposit", n).id);
+    });
+  };
+  const sim = () => {
+    setStatus(dep, "processing");
+    wait(() => {
+      setStatus(dep, "success");
+      say("Demo only: " + (cry ? "network" : "provider") + " confirmation simulated. Wallet credited.");
+    }, 1200);
+  };
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(addr);
+      say("Address copied", "info");
+    } catch (e) {
+      say("Copy is blocked here. Tap the address to select it, then copy.", "info");
+    }
+  };
+  const opt = (id, n, d) => /* @__PURE__ */ React.createElement("label", { key: id, className: cx("flex gap-3 items-center rounded-lg border p-3.5 cursor-pointer", m === id ? "border-teal bg-teal/5" : "border-line bg-white") }, /* @__PURE__ */ React.createElement("input", { type: "radio", name: "m", checked: m === id, onChange: () => setM(id), className: "accent-teal" }), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("b", { className: "block text-sm text-ink" }, n), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-500" }, d)));
+  if (cur) return /* @__PURE__ */ React.createElement(Card, { t: "Complete your deposit", className: "max-w-xl" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between" }, /* @__PURE__ */ React.createElement("p", { className: "font-display text-3xl" }, usd(cur.amt)), /* @__PURE__ */ React.createElement(Chip, { s: cur.status })), /* @__PURE__ */ React.createElement("dl", { className: "mt-3" }, /* @__PURE__ */ React.createElement(KV, { k: "Reference", v: cur.ref }), cry ? cry.k === "chain" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(KV, { k: "Network", v: cry.net }), /* @__PURE__ */ React.createElement(KV, { k: "Send exactly", v: qty(cur.amt) }), /* @__PURE__ */ React.createElement(KV, { k: "Deposit address", v: /* @__PURE__ */ React.createElement("span", { className: "select-all" }, addr) }), /* @__PURE__ */ React.createElement(KV, { k: "Confirmations needed", v: cry.conf })) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(KV, { k: "Provider", v: cry.n }), /* @__PURE__ */ React.createElement(KV, { k: "Pay amount", v: qty(cur.amt) }), /* @__PURE__ */ React.createElement(KV, { k: "Provider order ID", v: "DEMO-" + cur.ref })) : m === "bank" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(KV, { k: "Pay to", v: "Meridian Trust Collections (demo)" }), /* @__PURE__ */ React.createElement(KV, { k: "Routing number", v: "000000000 (demo)" }), /* @__PURE__ */ React.createElement(KV, { k: "Account number", v: "0000000000 (demo)" })) : /* @__PURE__ */ React.createElement(KV, { k: "Next step", v: m === "card" ? "You would be sent to the provider\u2019s checkout" : "You would receive wire instructions" })), cry && /* @__PURE__ */ React.createElement("div", { className: "mt-3 rounded-lg bg-amber-50 text-amber-900 text-xs p-3 grid gap-1.5" }, /* @__PURE__ */ React.createElement("p", null, cry.k === "chain" ? "Send only " + cry.coin + " on " + cry.net + ". Other assets or networks can be lost permanently." : cry.how), /* @__PURE__ */ React.createElement("p", null, "The rate of ", usd(cry.rate), " per ", cry.coin, " is a demo figure, not live. In production the server locks a live rate and credits the dollar value of what the network confirms."), /* @__PURE__ */ React.createElement("p", null, "This is a demo address. Do not send real funds.")), (cry == null ? void 0 : cry.k) === "chain" && /* @__PURE__ */ React.createElement(Btn, { v: "o", className: "mt-3 !py-1.5", onClick: copy }, "Copy address"), /* @__PURE__ */ React.createElement("ol", { className: "mt-4 flex gap-2 text-xs" }, ["pending", "processing", "success"].map((x, i) => /* @__PURE__ */ React.createElement("li", { key: x, className: cx("flex-1 rounded-md py-2 text-center capitalize", ["pending", "processing", "success"].indexOf(cur.status) >= i ? "bg-teal/10 text-teal font-semibold" : "bg-mist text-slate-400") }, x))), /* @__PURE__ */ React.createElement("p", { className: "mt-4 text-sm text-slate-600" }, "Your wallet is credited only after ", cry ? "the network and provider are verified by our servers" : "the provider confirms payment to our servers", ". In production this happens automatically; there is no button to press."), /* @__PURE__ */ React.createElement("div", { className: "mt-4 flex flex-wrap gap-2" }, cur.status === "pending" && /* @__PURE__ */ React.createElement(Btn, { v: "d", onClick: sim }, cry ? "Simulate network confirmations (demo)" : "Simulate provider confirmation (demo)"), cur.status === "success" && /* @__PURE__ */ React.createElement("a", { href: "#transactions", className: "px-4 py-2.5 text-sm font-semibold text-teal" }, "View in history"), /* @__PURE__ */ React.createElement(Btn, { v: "o", onClick: () => {
+    setD(null);
+    setA("");
+  } }, "New deposit")));
+  return /* @__PURE__ */ React.createElement("form", { onSubmit: start, className: "max-w-2xl space-y-5", noValidate: true }, /* @__PURE__ */ React.createElement(Field, { l: "Amount (USD)", inputMode: "numeric", type: "number", value: amt, onChange: (e) => setA(e.target.value), err, placeholder: "500" }), cry && +amt > 0 && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 -mt-3" }, "About ", qty(+amt), " at the demo rate"), /* @__PURE__ */ React.createElement("fieldset", null, /* @__PURE__ */ React.createElement("legend", { className: "text-sm font-medium text-slate-700 mb-2" }, "Bank and card"), /* @__PURE__ */ React.createElement("div", { className: "grid gap-2" }, M.map((x) => opt(x[0], x[1], x[2])))), /* @__PURE__ */ React.createElement("fieldset", null, /* @__PURE__ */ React.createElement("legend", { className: "text-sm font-medium text-slate-700 mb-2" }, "Crypto wallets and exchanges"), /* @__PURE__ */ React.createElement("div", { className: "grid sm:grid-cols-2 gap-2" }, CRY.map((c) => opt(c.id, c.n, c.k === "app" ? "Pay from the app. " + c.coin : c.net + ", direct transfer")))), /* @__PURE__ */ React.createElement(Btn, { busy }, "Create deposit"));
+}
+function Move({ kind }) {
+  const { addTx, bal, say } = useC();
+  const w = kind === "withdraw";
+  const [st, setSt] = useState(0);
+  const [f, setF] = useState({ acct: "4821", amt: "", note: "", bank: "Chase", num: "", rt: "" });
+  const [err, setE] = useState({});
+  const [busy, setB] = useState(false);
+  const [res, setR] = useState(null);
+  const set = (k) => (v) => setF({ ...f, [k]: v.target.value });
+  const saved = [["4821", "Chase Checking"], ["0937", "Bank of America Savings"]];
+  const dir = { "sophia.ramirez@example.com": "Sophia Ramirez", "marcus.j@example.com": "Marcus Johnson" };
+  const num = w ? f.num : f.acct;
+  const who = w ? f.acct === "new" ? f.rt.length === 9 && f.num.length >= 8 ? "EMILY CARTER (demo name check)" : "" : "EMILY CARTER" : dir[f.acct.trim().toLowerCase()];
+  const dest = w ? f.acct === "new" ? f.bank + " \u2022\u2022" + f.num.slice(-4) : saved.find((s) => s[0] === f.acct)[1] + " \u2022\u2022" + f.acct : who;
+  const review = (e) => {
+    e.preventDefault();
+    const n = +f.amt, x = {};
+    if (!w && !who) x.acct = f.acct.includes("@") ? "No Meridian account found for this email" : "Enter the recipient\u2019s email address";
+    if (w && f.acct === "new") {
+      if (f.rt.length !== 9) x.rt = "Enter the 9-digit routing number";
+      if (f.num.length < 8) x.num = "Enter the account number (8 to 17 digits)";
+    }
+    if (!n || n < (w ? 10 : 1)) x.amt = "Minimum is " + usd(w ? 10 : 1);
+    else if (n > (w ? 1e4 : 5e3)) x.amt = "Exceeds the daily limit of " + usd(w ? 1e4 : 5e3);
+    else if (n > bal.avail) x.amt = "Exceeds your available balance of " + usd(bal.avail);
+    setE(x);
+    if (!Object.keys(x).length) setSt(1);
+  };
+  const confirm = () => {
+    setB(true);
+    wait(() => {
+      const n = +f.amt;
+      const t = w ? addTx("withdrawal", "Withdrawal to " + dest, -n) : addTx("transfer", "Transfer to " + who, -n, "success");
+      setR(t);
+      setB(false);
+      setSt(2);
+    }, 1e3);
+  };
+  if (st === 2) return /* @__PURE__ */ React.createElement(Card, { className: "max-w-xl" }, /* @__PURE__ */ React.createElement("p", { className: "font-display text-2xl text-ink" }, w ? "Withdrawal submitted" : "Transfer completed (demo)"), /* @__PURE__ */ React.createElement("dl", { className: "mt-3" }, /* @__PURE__ */ React.createElement(KV, { k: "Reference", v: res.ref }), /* @__PURE__ */ React.createElement(KV, { k: "Amount", v: usd(+f.amt) }), /* @__PURE__ */ React.createElement(KV, { k: "Status", v: /* @__PURE__ */ React.createElement(Chip, { s: res.status }) })), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 mt-3" }, w ? "Your request is waiting for staff approval. Funds are held until it is approved or rejected." : "This is a simulated transfer. No real money moved."), /* @__PURE__ */ React.createElement("div", { className: "mt-4 flex gap-2" }, /* @__PURE__ */ React.createElement("a", { href: "#transactions", className: "px-4 py-2.5 rounded-lg bg-teal text-white text-sm font-semibold" }, "View history"), /* @__PURE__ */ React.createElement(Btn, { v: "o", onClick: () => {
+    setSt(0);
+    setF({ ...f, amt: "", note: "" });
+  } }, "Start another")));
+  if (st === 1) return /* @__PURE__ */ React.createElement(Card, { t: "Review and confirm", className: "max-w-xl" }, /* @__PURE__ */ React.createElement("dl", null, /* @__PURE__ */ React.createElement(KV, { k: "To", v: dest }), /* @__PURE__ */ React.createElement(KV, { k: "Amount", v: usd(+f.amt) }), !w && /* @__PURE__ */ React.createElement(KV, { k: "Fee", v: "Free between Meridian accounts" }), f.note && /* @__PURE__ */ React.createElement(KV, { k: "Note", v: f.note })), /* @__PURE__ */ React.createElement("div", { className: "mt-4 flex gap-2" }, /* @__PURE__ */ React.createElement(Btn, { busy, onClick: confirm }, "Confirm ", w ? "withdrawal" : "transfer"), /* @__PURE__ */ React.createElement(Btn, { v: "o", onClick: () => setSt(0) }, "Edit")));
+  return /* @__PURE__ */ React.createElement("form", { onSubmit: review, className: "max-w-xl space-y-5", noValidate: true }, /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-500" }, "Available: ", /* @__PURE__ */ React.createElement("b", { className: "text-ink" }, usd(bal.avail))), w ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("fieldset", { className: "grid gap-2" }, /* @__PURE__ */ React.createElement("legend", { className: "text-sm font-medium text-slate-700 mb-1" }, "Send to"), [...saved.map((s) => [s[0], s[1] + " \u2022\u2022" + s[0]]), ["new", "Add a new bank account"]].map((s) => /* @__PURE__ */ React.createElement("label", { key: s[0], className: cx("flex gap-3 rounded-lg border p-3 text-sm cursor-pointer", f.acct === s[0] ? "border-teal bg-teal/5" : "border-line bg-white") }, /* @__PURE__ */ React.createElement("input", { type: "radio", name: "a", checked: f.acct === s[0], onChange: () => setF({ ...f, acct: s[0] }), className: "accent-teal" }), s[1]))), f.acct === "new" && /* @__PURE__ */ React.createElement("div", { className: "grid sm:grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement(Sel, { l: "Bank", value: f.bank, onChange: set("bank") }, ["Chase", "Bank of America", "Wells Fargo", "Citibank", "Capital One", "U.S. Bank", "PNC Bank"].map((b) => /* @__PURE__ */ React.createElement("option", { key: b }, b))), /* @__PURE__ */ React.createElement(Field, { l: "Routing number", inputMode: "numeric", maxLength: "9", value: f.rt, onChange: set("rt"), err: err.rt }), /* @__PURE__ */ React.createElement(Field, { l: "Account number", inputMode: "numeric", maxLength: "17", value: f.num, onChange: set("num"), err: err.num }), who && /* @__PURE__ */ React.createElement("p", { className: "sm:col-span-2 text-xs text-emerald-700" }, "Account name: ", who))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Field, { l: "Recipient email", type: "email", inputMode: "email", value: f.acct === "4821" ? "" : f.acct, onChange: set("acct"), err: err.acct, placeholder: "Try sophia.ramirez@example.com" }), who && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-emerald-700 -mt-3" }, "Account name: ", who)), /* @__PURE__ */ React.createElement(Field, { l: "Amount (USD)", type: "number", value: f.amt, onChange: set("amt"), err: err.amt }), !w && /* @__PURE__ */ React.createElement(Field, { l: "Description (optional)", value: f.note, onChange: set("note") }), /* @__PURE__ */ React.createElement(Btn, null, "Review"));
+}
+function Thread({ tk, who }) {
+  const { reply } = useC();
+  const [x, setX] = useState("");
+  return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "space-y-2 my-3" }, tk.msgs.map((m, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: cx("max-w-[85%] rounded-xl px-3 py-2 text-sm", m.from === who ? "ml-auto bg-ink text-white" : "bg-mist text-ink") }, m.x))), /* @__PURE__ */ React.createElement("form", { className: "flex gap-2", onSubmit: (e) => {
+    e.preventDefault();
+    if (x.trim()) {
+      reply(tk.ref, who, x.trim());
+      setX("");
+    }
+  } }, /* @__PURE__ */ React.createElement("input", { "aria-label": "Reply", value: x, onChange: (e) => setX(e.target.value), placeholder: "Write a reply", className: "flex-1 min-w-0 rounded-lg border border-line px-3 py-2 text-sm" }), /* @__PURE__ */ React.createElement(Btn, null, "Send")));
+}
+function Support() {
+  const { tix, addTix, say } = useC();
+  const mine = tix.filter((t) => t.cust === "MT-20481");
+  const [f, setF] = useState({ cat: "Deposit issues", subj: "", msg: "" });
+  const [e, setE] = useState({});
+  const [open, setO] = useState(null);
+  const sub = (ev) => {
+    ev.preventDefault();
+    const x = {};
+    if (f.subj.length < 4) x.subj = "Add a short subject";
+    if (f.msg.length < 15) x.msg = "Describe the problem in at least 15 characters";
+    setE(x);
+    if (Object.keys(x).length) return;
+    const r = addTix(f);
+    setF({ ...f, subj: "", msg: "" });
+    setO(r);
+    say("Ticket " + r + " created");
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: "grid lg:grid-cols-5 gap-6" }, /* @__PURE__ */ React.createElement(Card, { t: "New ticket", className: "lg:col-span-2 self-start" }, /* @__PURE__ */ React.createElement("form", { onSubmit: sub, className: "grid gap-4", noValidate: true }, /* @__PURE__ */ React.createElement(Sel, { l: "Category", value: f.cat, onChange: (e2) => setF({ ...f, cat: e2.target.value }) }, CATS.map((c) => /* @__PURE__ */ React.createElement("option", { key: c }, c))), /* @__PURE__ */ React.createElement(Field, { l: "Subject", value: f.subj, onChange: (e2) => setF({ ...f, subj: e2.target.value }), err: e.subj }), /* @__PURE__ */ React.createElement("label", { className: "text-sm font-medium text-slate-700" }, "Describe the problem", /* @__PURE__ */ React.createElement("textarea", { rows: "4", value: f.msg, onChange: (e2) => setF({ ...f, msg: e2.target.value }), className: "mt-1 w-full rounded-lg border border-line px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-teal/40" })), e.msg && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-red-600 -mt-3" }, e.msg), /* @__PURE__ */ React.createElement(Btn, null, "Submit ticket"))), /* @__PURE__ */ React.createElement(Card, { t: "Your tickets", className: "lg:col-span-3" }, /* @__PURE__ */ React.createElement("div", { className: "divide-y divide-line" }, mine.map((t) => /* @__PURE__ */ React.createElement("div", { key: t.ref, className: "py-3" }, /* @__PURE__ */ React.createElement("button", { className: "w-full text-left flex justify-between gap-3", onClick: () => setO(open === t.ref ? null : t.ref) }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("b", { className: "text-sm text-ink block" }, t.subj), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-500" }, t.ref, ", ", t.cat)), /* @__PURE__ */ React.createElement(Chip, { s: t.status })), open === t.ref && /* @__PURE__ */ React.createElement(Thread, { tk: t, who: "c" }))), !mine.length && /* @__PURE__ */ React.createElement("p", { className: "py-8 text-sm text-slate-500 text-center" }, "No tickets yet. Create one and replies will appear here."))));
+}
+function Profile() {
+  const { user, say } = useC();
+  const [tf, setTf] = useState(false);
+  const [nt, setNt] = useState({ Deposits: true, Withdrawals: true, "Login alerts": true });
+  return /* @__PURE__ */ React.createElement("div", { className: "grid lg:grid-cols-2 gap-6" }, /* @__PURE__ */ React.createElement(Card, { t: "Personal information" }, /* @__PURE__ */ React.createElement("dl", null, /* @__PURE__ */ React.createElement(KV, { k: "Full name", v: user.name }), /* @__PURE__ */ React.createElement(KV, { k: "Email", v: "emily.carter@example.com" }), /* @__PURE__ */ React.createElement(KV, { k: "Phone", v: "+1 (415) 555-0132" }), /* @__PURE__ */ React.createElement(KV, { k: "Location", v: "San Francisco, CA" })), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500 mt-3" }, "Name and country changes require identity re-verification.")), /* @__PURE__ */ React.createElement(Card, { t: "Identity verification" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm" }, "Status"), /* @__PURE__ */ React.createElement(Chip, { s: "pending", label: "Pending review" })), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 mt-3" }, "Your ID and proof of address are with our compliance team. Document upload is handled by the secure backend and is not available in this frontend demo.")), /* @__PURE__ */ React.createElement(Card, { t: "Security" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center text-sm" }, /* @__PURE__ */ React.createElement("span", null, "Two-factor sign-in"), /* @__PURE__ */ React.createElement("button", { role: "switch", "aria-checked": tf, onClick: () => {
+    setTf(!tf);
+    say("Demo: 2FA " + (!tf ? "enabled" : "disabled") + " locally only", "info");
+  }, className: cx("w-11 h-6 rounded-full p-0.5 transition", tf ? "bg-teal" : "bg-slate-300") }, /* @__PURE__ */ React.createElement("span", { className: cx("block w-5 h-5 bg-white rounded-full transition", tf && "translate-x-5") }))), /* @__PURE__ */ React.createElement("h3", { className: "text-sm font-semibold mt-5 mb-1" }, "Recent logins"), /* @__PURE__ */ React.createElement("dl", null, /* @__PURE__ */ React.createElement(KV, { k: "Today, San Francisco, CA", v: "Chrome on Windows" }), /* @__PURE__ */ React.createElement(KV, { k: "Nov 28, San Francisco, CA", v: "Safari on iPhone" }), /* @__PURE__ */ React.createElement(KV, { k: "Nov 21, Sacramento, CA", v: "Chrome on Android" }))), /* @__PURE__ */ React.createElement(Card, { t: "Notification preferences" }, /* @__PURE__ */ React.createElement("div", { className: "grid gap-3" }, Object.keys(nt).map((k) => /* @__PURE__ */ React.createElement("label", { key: k, className: "flex justify-between text-sm" }, k, /* @__PURE__ */ React.createElement("input", { type: "checkbox", className: "accent-teal w-4 h-4", checked: nt[k], onChange: (e) => setNt({ ...nt, [k]: e.target.checked }) }))))));
+}
+const Stat = ({ l, v, t }) => /* @__PURE__ */ React.createElement(Card, null, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500" }, l), /* @__PURE__ */ React.createElement("p", { className: cx("font-display text-3xl mt-1", t || "text-ink") }, v));
+function AOver() {
+  const { txs, custs, tix, audit } = useC();
+  const sum = (t) => txs.filter((x) => x.type === t && x.status === "success").reduce((s, x) => s + Math.abs(x.amt), 0);
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 lg:grid-cols-4 gap-4" }, /* @__PURE__ */ React.createElement(Stat, { l: "Registered customers", v: custs.length }), /* @__PURE__ */ React.createElement(Stat, { l: "Active", v: custs.filter((c) => c.status === "active").length }), /* @__PURE__ */ React.createElement(Stat, { l: "Suspended", v: custs.filter((c) => c.status === "suspended").length, t: "text-red-600" }), /* @__PURE__ */ React.createElement(Stat, { l: "Pending verification", v: custs.filter((c) => c.kyc === "pending").length, t: "text-amber-600" }), /* @__PURE__ */ React.createElement(Stat, { l: "Total deposits", v: usd(sum("deposit")) }), /* @__PURE__ */ React.createElement(Stat, { l: "Total withdrawals", v: usd(sum("withdrawal")) }), /* @__PURE__ */ React.createElement(Stat, { l: "Pending transactions", v: txs.filter((t) => t.status === "pending").length, t: "text-amber-600" }), /* @__PURE__ */ React.createElement(Stat, { l: "Open tickets", v: tix.filter((t) => !["resolved", "closed"].includes(t.status)).length })), /* @__PURE__ */ React.createElement("div", { className: "grid lg:grid-cols-2 gap-6" }, /* @__PURE__ */ React.createElement(Card, { t: "Deposits and withdrawals" }, /* @__PURE__ */ React.createElement(Bars, { d: MON })), /* @__PURE__ */ React.createElement(Card, { t: "Recent administrative activity" }, /* @__PURE__ */ React.createElement("ul", { className: "grid gap-3 text-sm" }, audit.slice(0, 5).map((a, i) => /* @__PURE__ */ React.createElement("li", { key: i }, /* @__PURE__ */ React.createElement("b", { className: "text-ink" }, a.act), " ", /* @__PURE__ */ React.createElement("span", { className: "text-slate-500" }, a.tgt), /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-400" }, a.who, ", ", a.t)))))));
+}
+const Tbl = ({ head, children }) => /* @__PURE__ */ React.createElement("div", { className: "overflow-x-auto" }, /* @__PURE__ */ React.createElement("table", { className: "w-full text-sm text-left" }, /* @__PURE__ */ React.createElement("thead", { className: "text-xs text-slate-500 border-b border-line" }, /* @__PURE__ */ React.createElement("tr", null, head.map((h) => /* @__PURE__ */ React.createElement("th", { key: h, className: "py-2 pr-4 font-medium whitespace-nowrap" }, h)))), /* @__PURE__ */ React.createElement("tbody", { className: "divide-y divide-line [&_td]:py-3 [&_td]:pr-4 [&_td]:whitespace-nowrap" }, children)));
+function Reason({ t, onDone, onClose }) {
+  const [w, setW] = useState("");
+  return /* @__PURE__ */ React.createElement(Modal, { t, onClose }, /* @__PURE__ */ React.createElement(Field, { l: "Reason (recorded in the audit log)", value: w, onChange: (e) => setW(e.target.value) }), /* @__PURE__ */ React.createElement("div", { className: "mt-4 flex gap-2" }, /* @__PURE__ */ React.createElement(Btn, { disabled: w.trim().length < 5, onClick: () => onDone(w.trim()) }, "Confirm"), /* @__PURE__ */ React.createElement(Btn, { v: "o", onClick: onClose }, "Cancel")));
+}
+function ACust() {
+  const { custs, setCusts, can, log, say } = useC();
+  const [q, setQ] = useState("");
+  const [a, setA] = useState(null);
+  return /* @__PURE__ */ React.createElement(Card, null, /* @__PURE__ */ React.createElement("div", { className: "max-w-sm mb-4" }, /* @__PURE__ */ React.createElement(Field, { l: "Search customers", value: q, onChange: (e) => setQ(e.target.value), placeholder: "Name, email or ID" })), /* @__PURE__ */ React.createElement(Tbl, { head: ["ID", "Name", "Email", "Account", "Verification", ""] }, custs.filter((c) => (c.id + c.name + c.email).toLowerCase().includes(q.toLowerCase())).map((c) => /* @__PURE__ */ React.createElement("tr", { key: c.id }, /* @__PURE__ */ React.createElement("td", null, c.id), /* @__PURE__ */ React.createElement("td", { className: "font-medium text-ink" }, c.name), /* @__PURE__ */ React.createElement("td", null, c.email), /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement(Chip, { s: c.status })), /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement(Chip, { s: c.kyc === "verified" ? "verified" : c.kyc === "rejected" ? "rejected" : "pending", label: c.kyc })), /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement(Btn, { v: "o", className: "!py-1 !px-3", disabled: !can("customers"), title: can("customers") ? "" : "Your role cannot change accounts", onClick: () => setA(c) }, c.status === "active" ? "Suspend" : "Reactivate"))))), a && /* @__PURE__ */ React.createElement(Reason, { t: (a.status === "active" ? "Suspend " : "Reactivate ") + a.name, onClose: () => setA(null), onDone: (w) => {
+    const n = a.status === "active" ? "suspended" : "active";
+    setCusts((cs) => cs.map((c) => c.id === a.id ? { ...c, status: n } : c));
+    log(n === "active" ? "Reactivated account" : "Suspended account", a.id, w);
+    say(a.name + " is now " + n);
+    setA(null);
+  } }));
+}
+function AMoney() {
+  const { txs, setStatus, can, log, say } = useC();
+  const [f, setF] = useState("all");
+  const [rj, setRj] = useState(null);
+  const ok = can("money");
+  return /* @__PURE__ */ React.createElement(Card, null, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-end justify-between gap-3 mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "w-48" }, /* @__PURE__ */ React.createElement(Sel, { l: "Type", value: f, onChange: (e) => setF(e.target.value) }, ["all", "deposit", "withdrawal", "transfer", "fee", "refund", "reversal"].map((x) => /* @__PURE__ */ React.createElement("option", { key: x }, x)))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500 max-w-xs" }, "Staff can approve or reject withdrawals. Amounts and balances cannot be edited.")), /* @__PURE__ */ React.createElement(Tbl, { head: ["Reference", "Customer", "Type", "Details", "Amount", "Date", "Status", "Action"] }, txs.filter((t) => f === "all" || t.type === f).map((t) => /* @__PURE__ */ React.createElement("tr", { key: t.id }, /* @__PURE__ */ React.createElement("td", null, t.ref), /* @__PURE__ */ React.createElement("td", null, t.cust), /* @__PURE__ */ React.createElement("td", { className: "capitalize" }, t.type), /* @__PURE__ */ React.createElement("td", { className: "max-w-[14rem] truncate" }, t.desc), /* @__PURE__ */ React.createElement("td", { className: "tabular-nums" }, usd(t.amt)), /* @__PURE__ */ React.createElement("td", null, t.date), /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement(Chip, { s: t.status })), /* @__PURE__ */ React.createElement("td", null, t.type === "withdrawal" && t.status === "pending" ? /* @__PURE__ */ React.createElement("span", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement(Btn, { className: "!py-1 !px-3", disabled: !ok, onClick: () => {
+    setStatus(t.id, "success");
+    log("Approved withdrawal", t.ref, "Within limits");
+    say("Withdrawal approved");
+  } }, "Approve"), /* @__PURE__ */ React.createElement(Btn, { v: "o", className: "!py-1 !px-3", disabled: !ok, onClick: () => setRj(t) }, "Reject")) : /* @__PURE__ */ React.createElement("span", { className: "text-slate-400" }, "None"))))), rj && /* @__PURE__ */ React.createElement(Reason, { t: "Reject " + rj.ref, onClose: () => setRj(null), onDone: (w) => {
+    setStatus(rj.id, "failed");
+    log("Rejected withdrawal", rj.ref, w);
+    say("Withdrawal rejected; held funds released");
+    setRj(null);
+  } }));
+}
+function ATix() {
+  var _a;
+  const { tix, setTix, can, log } = useC();
+  const [o, setO] = useState((_a = tix[0]) == null ? void 0 : _a.ref);
+  const t = tix.find((x) => x.ref === o);
+  const up = (k, v) => {
+    setTix((ts) => ts.map((x) => x.ref === o ? { ...x, [k]: v } : x));
+    log("Changed ticket " + k, o, String(v));
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: "grid lg:grid-cols-5 gap-6" }, /* @__PURE__ */ React.createElement(Card, { className: "lg:col-span-2 self-start" }, /* @__PURE__ */ React.createElement("div", { className: "divide-y divide-line" }, tix.map((x) => /* @__PURE__ */ React.createElement("button", { key: x.ref, onClick: () => setO(x.ref), className: cx("w-full text-left py-3 px-2 flex justify-between gap-2 rounded-lg", o === x.ref && "bg-mist") }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("b", { className: "text-sm text-ink block" }, x.subj), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-500" }, x.ref, ", ", x.cust, ", ", x.pri, " priority")), /* @__PURE__ */ React.createElement(Chip, { s: x.status }))))), t && /* @__PURE__ */ React.createElement(Card, { t: t.ref + ": " + t.subj, className: "lg:col-span-3" }, /* @__PURE__ */ React.createElement("div", { className: "grid sm:grid-cols-3 gap-3" }, /* @__PURE__ */ React.createElement(Sel, { l: "Status", disabled: !can("support"), value: t.status, onChange: (e) => up("status", e.target.value) }, ["open", "in progress", "awaiting customer", "resolved", "closed"].map((s) => /* @__PURE__ */ React.createElement("option", { key: s }, s))), /* @__PURE__ */ React.createElement(Sel, { l: "Priority", disabled: !can("support"), value: t.pri, onChange: (e) => up("pri", e.target.value) }, ["low", "normal", "high"].map((s) => /* @__PURE__ */ React.createElement("option", { key: s }, s))), /* @__PURE__ */ React.createElement(Sel, { l: "Assigned to", disabled: !can("support"), value: t.agent, onChange: (e) => up("agent", e.target.value) }, ["Unassigned", "Jessica M.", "Brian T."].map((s) => /* @__PURE__ */ React.createElement("option", { key: s }, s)))), can("support") ? /* @__PURE__ */ React.createElement(Thread, { tk: t, who: "s" }) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "space-y-2 my-3" }, t.msgs.map((m, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "rounded-xl bg-mist px-3 py-2 text-sm" }, m.x))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500" }, "Your role is read-only for support."))));
+}
+const AAudit = () => {
+  const { audit } = useC();
+  return /* @__PURE__ */ React.createElement(Card, null, /* @__PURE__ */ React.createElement(Tbl, { head: ["When", "Administrator", "Action", "Record", "Reason"] }, audit.map((a, i) => /* @__PURE__ */ React.createElement("tr", { key: i }, /* @__PURE__ */ React.createElement("td", null, a.t), /* @__PURE__ */ React.createElement("td", null, a.who), /* @__PURE__ */ React.createElement("td", { className: "font-medium text-ink" }, a.act), /* @__PURE__ */ React.createElement("td", null, a.tgt), /* @__PURE__ */ React.createElement("td", null, a.why || "None")))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-500 mt-3" }, "Entries are append-only. In production the server enforces this."));
+};
+function App() {
+  const h = useHash();
+  const [user, setUser] = useState(null);
+  const [txs, setTxs] = useState(seed);
+  const [custs, setCusts] = useState(custs0);
+  const [tix, setTix] = useState(tix0);
+  const [audit, setAudit] = useState([{ t: "Dec 3, 09:12", who: "System", act: "Staff account provisioned", tgt: "finance@meridian.demo", why: "Onboarding" }]);
+  const [notes, setNotes] = useState(notes0);
+  const [role, setRole] = useState("Super Administrator");
+  const [toast, setToast] = useState(null);
+  const say = (m, k = "ok") => {
+    setToast({ m, k });
+    wait(() => setToast(null), 3500);
+  };
+  const log = (act, tgt, why = "") => setAudit((a) => [{ t: "Dec 4, " + (/* @__PURE__ */ new Date()).toTimeString().slice(0, 5), who: (user == null ? void 0 : user.name) || "Admin", act, tgt, why }, ...a]);
+  const on = (t) => ["pending", "processing"].includes(t.status);
+  const led = txs.filter((t) => t.status === "success").reduce((s, t) => s + t.amt, 0);
+  const held = txs.filter((t) => on(t) && t.amt < 0).reduce((s, t) => s - t.amt, 0);
+  const inc = txs.filter((t) => on(t) && t.amt > 0).reduce((s, t) => s + t.amt, 0);
+  const bal = { total: led, avail: led - held, pend: held + inc };
+  const addTx = (type, desc, amt, status = "pending") => {
+    const t = { id: "TX" + (9200 + Math.floor(Math.random() * 9e3)), ref: "MT-" + Math.floor(1e4 + Math.random() * 89999) + "-X" + Math.floor(Math.random() * 9), type, desc, amt, status, date: "Dec 4, 2026", cust: "MT-20481" };
+    setTxs((x) => [t, ...x]);
+    return t;
+  };
+  const setStatus = (id, status) => setTxs((x) => x.map((t) => t.id === id ? { ...t, status } : t));
+  const addTix = (f) => {
+    const ref = "TK-" + (1043 + tix.length);
+    setTix((t) => [{ ref, cat: f.cat, subj: f.subj, status: "open", pri: f.cat === "Complaint" ? "high" : "normal", cust: "MT-20481", agent: "Unassigned", msgs: [{ from: "c", x: f.msg }] }, ...t]);
+    setNotes((n) => [{ id: Date.now(), x: "Ticket " + ref + " received by support", d: "Dec 4", r: false }, ...n]);
+    return ref;
+  };
+  const reply = (ref, who, x) => {
+    var _a;
+    if (who === "s" && ((_a = tix.find((k) => k.ref === ref)) == null ? void 0 : _a.cust) === "MT-20481") setNotes((n) => [{ id: Date.now(), x: "Support replied to " + ref, d: "Dec 4", r: false }, ...n]);
+    setTix((t) => t.map((k) => k.ref === ref ? { ...k, msgs: [...k.msgs, { from: who, x }], status: who === "s" ? "awaiting customer" : k.status === "awaiting customer" ? "in progress" : k.status } : k));
+  };
+  const CUST = CN.map((n) => n[0]);
+  const isAdm = h.startsWith("admin") && h !== "admin-login";
+  const isCust = CUST.includes(h);
+  const bad = isCust && (!user || user.admin) || isAdm && !(user == null ? void 0 : user.admin);
+  useEffect(() => {
+    if (bad) go(isAdm ? "admin-login" : (user == null ? void 0 : user.admin) ? "admin" : "login");
+  }, [h, user]);
+  const V = { user, login: setUser, logout: () => {
+    setUser(null);
+    go("home");
+  }, txs, custs, setCusts, tix, setTix, addTix, reply, audit, log, notes, setNotes, role, setRole, can: (k) => PERMS[role].includes(k), bal, addTx, setStatus, say };
+  const PG = { dashboard: /* @__PURE__ */ React.createElement(Dash, null), transactions: /* @__PURE__ */ React.createElement(Txs, null), deposit: /* @__PURE__ */ React.createElement(Deposit, null), withdraw: /* @__PURE__ */ React.createElement(Move, { key: "w", kind: "withdraw" }), transfer: /* @__PURE__ */ React.createElement(Move, { key: "t", kind: "transfer" }), support: /* @__PURE__ */ React.createElement(Support, null), profile: /* @__PURE__ */ React.createElement(Profile, null) };
+  const AG = { admin: /* @__PURE__ */ React.createElement(AOver, null), "admin-customers": /* @__PURE__ */ React.createElement(ACust, null), "admin-money": /* @__PURE__ */ React.createElement(AMoney, null), "admin-tickets": /* @__PURE__ */ React.createElement(ATix, null), "admin-audit": /* @__PURE__ */ React.createElement(AAudit, null) };
+  const PUB = { home: /* @__PURE__ */ React.createElement(Home, null), about: /* @__PURE__ */ React.createElement(About, null), contact: /* @__PURE__ */ React.createElement(Contact, null), faq: /* @__PURE__ */ React.createElement(FAQPage, null) };
+  let el;
+  if (["login", "register", "forgot"].includes(h)) el = /* @__PURE__ */ React.createElement(Auth, { key: h, mode: h });
+  else if (h === "admin-login") el = /* @__PURE__ */ React.createElement(Auth, { key: "a", mode: "admin" });
+  else if (bad) el = null;
+  else if (isCust) el = /* @__PURE__ */ React.createElement(Shell, { nav: CN, h }, PG[h]);
+  else if (isAdm && AG[h]) el = /* @__PURE__ */ React.createElement(Shell, { nav: AN, h, admin: true }, AG[h]);
+  else el = /* @__PURE__ */ React.createElement(Pub, null, PUB[h] || PUB.home);
+  return /* @__PURE__ */ React.createElement(Ctx.Provider, { value: V }, /* @__PURE__ */ React.createElement("div", { className: "bg-amber-100 text-amber-900 text-xs text-center py-1.5 px-3 font-medium" }, "DEMO MODE: all data is simulated and no real money moves."), el, toast && /* @__PURE__ */ React.createElement("div", { role: "status", className: cx("fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] max-w-[92vw] rounded-lg px-4 py-3 text-sm text-white shadow-lg", toast.k === "ok" ? "bg-ink" : "bg-teal") }, toast.m));
+}
+ReactDOM.createRoot(document.getElementById("root")).render(/* @__PURE__ */ React.createElement(App, null));
+</script></body></html>
